@@ -985,8 +985,9 @@ fun collect(root: TreeNode?, map: HashMap<String, Int>, result: MutableList<Tree
 
 **55. Find Leaves of Binary Tree:**
 ```kotlin
-fun findLeaves(root: TreeNode?): List<List<Int>> {
+fun findLeaves(node: TreeNode?): List<List<Int>> {
     val result = mutableListOf<List<Int>>()
+    var root = node
     while (root != null) {
         val leaves = mutableListOf<Int>()
         root = removeLeaves(root, leaves)
@@ -998,7 +999,7 @@ fun findLeaves(root: TreeNode?): List<List<Int>> {
 fun removeLeaves(root: TreeNode?, leaves: MutableList<Int>): TreeNode? {
     if (root == null) return null
     if (root.left == null && root.right == null) {
-        leaves.add(root.value)
+        leaves.add(root.`val`)
         return null
     }
     root.left = removeLeaves(root.left, leaves)
