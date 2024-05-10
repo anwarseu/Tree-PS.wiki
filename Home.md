@@ -395,7 +395,7 @@ fun treeToDoublyListPostOrder(root: TreeNode?): DoublyListNode? {
 }
 ```
 
-26. Serialize and Deserialize a Binary Tree:
+**26. Serialize and Deserialize a Binary Tree:**
 ```kotlin
 fun serialize(root: TreeNode?): String {
     val sb = StringBuilder()
