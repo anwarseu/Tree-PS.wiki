@@ -1324,7 +1324,6 @@ fun maxDepth(root: TreeNode?): Int {
 fun sumNumbers(root: TreeNode?): Int {
     return sumNumbers(root, 0)
 }
-```
 
 fun sumNumbers(root: TreeNode?, current: Int): Int {
     if (root == null) return 0
