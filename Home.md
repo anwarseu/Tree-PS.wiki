@@ -1067,6 +1067,7 @@ fun maxDepth(root: Node?): Int {
     }
     return depth + 1
 }
+```
 
 **59. Minimum Depth of Binary Tree:**
 ```kotlin
