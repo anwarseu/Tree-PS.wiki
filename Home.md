@@ -1274,7 +1274,6 @@ fun deleteNode(root: TreeNode?, key: Int): TreeNode? {
     }
     return root
 }
-```
 
 fun findSuccessor(root: TreeNode): TreeNode {
     var current = root
