@@ -884,7 +884,7 @@ fun pathSumHelper(root: TreeNode?, sum: Int, path: MutableList<Int>, result: Mut
 
 ```
 
-50. All Possible Full Binary Trees:
+**50. All Possible Full Binary Trees:**
 ```kotlin
 fun allPossibleFBT(N: Int): List<TreeNode?> {
     if (N % 2 == 0) return emptyList()
@@ -907,7 +907,7 @@ fun allPossibleFBT(N: Int): List<TreeNode?> {
 
 ```
 
-51. Binary Tree Pruning:
+**51. Binary Tree Pruning:**
 ```kotlin
 fun pruneTree(root: TreeNode?): TreeNode? {
     if (root == null) return null
