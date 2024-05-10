@@ -917,192 +917,1009 @@ fun pruneTree(root: TreeNode?): TreeNode? {
 }
 ```
 
+**52. Find Bottom Left Tree Value:**
 ```kotlin
+fun findBottomLeftValue(root: TreeNode?): Int {
+    val queue = LinkedList<TreeNode>()
+    queue.offer(root)
+    var result = 0
+
+    while (queue.isNotEmpty()) {
+        val size = queue.size
+        for (i in 0 until size) {
+            val node = queue.poll()
+            if (i == 0) result = node.value
+            if (node.left != null) queue.offer(node.left!!)
+            if (node.right != null) queue.offer(node.right!!)
+        }
+    }
+    return result
+}
 ```
 
+**53. Longest Univalue Path:**
 ```kotlin
+var longestPath = 0
+
+fun longestUnivaluePath(root: TreeNode?): Int {
+    longestPath = 0
+    longestUnivaluePathHelper(root)
+    return longestPath
+}
+
+fun longestUnivaluePathHelper(root: TreeNode?): Int {
+    if (root == null) return 0
+    val left = longestUnivaluePathHelper(root.left)
+    val right = longestUnivaluePathHelper(root.right)
+    var leftPath = 0
+    var rightPath = 0
+    if (root.left != null && root.left!!.value == root.value) {
+        leftPath = left + 1
+    }
+    if (root.right != null && root.right!!.value == root.value) {
+        rightPath = right + 1
+    }
+    longestPath = maxOf(longestPath, leftPath + rightPath)
+    return maxOf(leftPath, rightPath)
+}
 ```
 
+**54. Find Duplicate Subtrees:**
 ```kotlin
+fun findDuplicateSubtrees(root: TreeNode?): List<TreeNode?> {
+    val result = mutableListOf<TreeNode?>()
+    val map = HashMap<String, Int>()
+    collect(root, map, result)
+    return result
+}
+
+fun collect(root: TreeNode?, map: HashMap<String, Int>, result: MutableList<TreeNode?>): String {
+    if (root == null) return "#"
+    val serial = root.value.toString() + "," + collect(root.left, map, result) + "," + collect(root.right, map, result)
+    val count = map.getOrDefault(serial, 0)
+    if (count == 1) result.add(root)
+    map[serial] = count + 1
+    return serial
+}
 ```
 
+**55. Find Leaves of Binary Tree:**
 ```kotlin
+fun findLeaves(root: TreeNode?): List<List<Int>> {
+    val result = mutableListOf<List<Int>>()
+    while (root != null) {
+        val leaves = mutableListOf<Int>()
+        root = removeLeaves(root, leaves)
+        result.add(leaves)
+    }
+    return result
+}
+
+fun removeLeaves(root: TreeNode?, leaves: MutableList<Int>): TreeNode? {
+    if (root == null) return null
+    if (root.left == null && root.right == null) {
+        leaves.add(root.value)
+        return null
+    }
+    root.left = removeLeaves(root.left, leaves)
+    root.right = removeLeaves(root.right, leaves)
+    return root
+}
 ```
 
+**56. Delete Nodes And Return Forest:**
 ```kotlin
+fun delNodes(root: TreeNode?, to_delete: IntArray): List<TreeNode?> {
+    val result = mutableListOf<TreeNode?>()
+    val set = HashSet<Int>()
+    to_delete.forEach { set.add(it) }
+    delNodesHelper(root, set, result, true)
+    return result
+}
+
+fun delNodesHelper(root: TreeNode?, set: HashSet<Int>, result: MutableList<TreeNode?>, isNewRoot: Boolean): TreeNode? {
+    if (root == null) return null
+    val deleted = set.contains(root.value)
+    if (isNewRoot && !deleted) result.add(root)
+    root.left = delNodesHelper(root.left, set, result, deleted)
+    root.right = delNodesHelper(root.right, set, result, deleted)
+    return if (deleted) null else root
+}
 ```
 
+**57. Maximum Width of Binary Tree:**
 ```kotlin
+fun widthOfBinaryTree(root: TreeNode?): Int {
+    if (root == null) return 0
+    var maxWidth = 0
+    val queue = LinkedList<Pair<TreeNode, Int>>()
+    queue.offer(Pair(root, 1))
+
+    while (queue.isNotEmpty()) {
+        val size = queue.size
+        var left = 0
+        var right = 0
+        for (i in 0 until size) {
+            val (node, pos) = queue.poll()
+            if (i == 0) left = pos
+            if (i == size - 1) right = pos
+            if (node.left != null) queue.offer(Pair(node.left!!, 2 * pos))
+            if (node.right != null) queue.offer(Pair(node.right!!, 2 * pos + 1))
+        }
+        maxWidth = maxOf(maxWidth, right - left + 1)
+    }
+    return maxWidth
+}
 ```
 
+**58. Maximum Depth of N-ary Tree:**
 ```kotlin
+class Node(var `val`: Int) {
+    var children: List<Node?> = listOf()
+}
+
+fun maxDepth(root: Node?): Int {
+    if (root == null) return 0
+    var depth = 0
+    for (child in root.children) {
+        depth = maxOf(depth, maxDepth(child))
+    }
+    return depth + 1
+}
+
+**59. Minimum Depth of Binary Tree:**
+```kotlin
+fun minDepth(root: TreeNode?): Int {
+    if (root == null) return 0
+    val left = minDepth(root.left)
+    val right = minDepth(root.right)
+    return if (left == 0 || right == 0) left + right + 1 else minOf(left, right) + 1
+}
 ```
 
+**60. Count Nodes in Complete Binary Tree:**
 ```kotlin
+fun countNodes(root: TreeNode?): Int {
+    if (root == null) return 0
+    var leftHeight = 0
+    var rightHeight = 0
+    var left = root
+    var right = root
+
+    while (left != null) {
+        leftHeight++
+        left = left.left
+    }
+
+    while (right != null) {
+        rightHeight++
+        right = right.right
+    }
+
+    if (leftHeight == rightHeight) return (1 shl leftHeight) - 1
+    return 1 + countNodes(root.left) + countNodes(root.right)
+}
 ```
 
+**61. Connect All Level Order Siblings:**
 ```kotlin
+class TreeNode(var value: Int) {
+    var left: TreeNode? = null
+    var right: TreeNode? = null
+    var next: TreeNode? = null
+}
+
+fun connectAllLevelOrderSiblings(root: TreeNode?) {
+    if (root == null) return
+    val queue = LinkedList<TreeNode>()
+    queue.offer(root)
+
+    while (queue.isNotEmpty()) {
+        val size = queue.size
+        var previous: TreeNode? = null
+        for (i in 0 until size) {
+            val current = queue.poll()
+            if (previous != null) previous.next = current
+            previous = current
+            if (current.left != null) queue.offer(current.left!!)
+            if (current.right != null) queue.offer(current.right!!)
+        }
+    }
+}
 ```
 
+**62. Connect All Level Order Siblings II:**
 ```kotlin
+class TreeNode(var value: Int) {
+    var left: TreeNode? = null
+    var right: TreeNode? = null
+    var next: TreeNode? = null
+}
+
+fun connectAllLevelOrderSiblingsII(root: TreeNode?) {
+    if (root == null) return
+    var current: TreeNode? = root
+    while (current != null) {
+        var head: TreeNode? = TreeNode(-1)
+        var tail: TreeNode? = head
+        var temp: TreeNode? = current
+
+        while (temp != null) {
+            if (temp.left != null) {
+                tail?.next = temp.left
+                tail = tail?.next
+            }
+            if (temp.right != null) {
+                tail?.next = temp.right
+                tail = tail?.next
+            }
+            temp = temp.next
+        }
+        current = head?.next
+    }
+}
 ```
 
+**63. Find the Closest Leaf in a Binary Tree:**
 ```kotlin
+class TreeNode(var value: Int) {
+    var left: TreeNode? = null
+    var right: TreeNode? = null
+}
+
+class GraphNode(var value: Int) {
+    var neighbors: MutableList<GraphNode> = mutableListOf()
+}
+
+fun findClosestLeaf(root: TreeNode?, k: Int): Int {
+    val graph = mutableMapOf<TreeNode, MutableList<TreeNode>>()
+    val queue = LinkedList<TreeNode>()
+    val visited = mutableSetOf<TreeNode>()
+
+    buildGraph(root, null, graph)
+    val startNode = findStartNode(root, k, queue, visited)
+
+    while (queue.isNotEmpty()) {
+        val node = queue.poll()
+        if (node != null) {
+            if (node.left == null && node.right == null) return node.value
+            visited.add(node)
+            graph[node]?.forEach { neighbor ->
+                if (!visited.contains(neighbor)) {
+                    queue.offer(neighbor)
+                }
+            }
+        }
+    }
+    return -1
+}
+
+fun buildGraph(node: TreeNode?, parent: TreeNode?, graph: MutableMap<TreeNode, MutableList<TreeNode>>) {
+    if (node == null) return
+    if (parent != null) {
+        graph.computeIfAbsent(node) { mutableListOf() }.add(parent)
+        graph.computeIfAbsent(parent) { mutableListOf() }.add(node)
+    }
+    buildGraph(node.left, node, graph)
+    buildGraph(node.right, node, graph)
+}
+
+fun findStartNode(node: TreeNode?, k: Int, queue: LinkedList<TreeNode>, visited: MutableSet<TreeNode>): TreeNode? {
+    if (node == null) return null
+    if (node.value == k) {
+        queue.offer(node)
+        visited.add(node)
+        return node
+    }
+    val left = findStartNode(node.left, k, queue, visited)
+    if (left != null) return node
+    val right = findStartNode(node.right, k, queue, visited)
+    if (right != null) return node
+    return null
+}
 ```
 
+**64. Second Minimum Node In a Binary Tree:**
 ```kotlin
+fun findSecondMinimumValue(root: TreeNode?): Int {
+    if (root == null || root.left == null) return -1
+    val left = if (root.left!!.value == root.value) findSecondMinimumValue(root.left) else root.left!!.value
+    val right = if (root.right!!.value == root.value) findSecondMinimumValue(root.right) else root.right!!.value
+
+    return if (left == -1 || right == -1) maxOf(left, right) else minOf(left, right)
+}
 ```
 
+**65. Count Complete Tree Nodes:**
 ```kotlin
+fun countNodes(root: TreeNode?): Int {
+    if (root == null) return 0
+    val leftHeight = getHeight(root.left)
+    val rightHeight = getHeight(root.right)
+
+    return if (leftHeight == rightHeight) {
+        (1 shl leftHeight) + countNodes(root.right)
+    } else {
+        (1 shl rightHeight) + countNodes(root.left)
+    }
+}
+
+fun getHeight(node: TreeNode?): Int {
+    var height = 0
+    var current = node
+    while (current != null) {
+        height++
+        current = current.left
+    }
+    return height
+}
 ```
 
+**66. Delete Node in a BST:**
 ```kotlin
+fun deleteNode(root: TreeNode?, key: Int): TreeNode? {
+    if (root == null) return null
+    if (key < root.value) {
+        root.left = deleteNode(root.left, key)
+    } else if (key > root.value) {
+        root.right = deleteNode(root.right, key)
+    } else {
+        if (root.left == null) return root.right
+        if (root.right == null) return root.left
+        val successor = findSuccessor(root.right!!)
+        root.value = successor.value
+        root.right = deleteNode(root.right, successor.value)
+    }
+    return root
+}
 ```
 
-```kotlin
+fun findSuccessor(root: TreeNode): TreeNode {
+    var current = root
+    while (current.left != null) {
+        current = current.left!!
+    }
+    return current
+}
 ```
 
+**67. Kth Smallest Element in a BST:**
 ```kotlin
+fun kthSmallest(root: TreeNode?, k: Int): Int {
+    val stack = Stack<TreeNode>()
+    var current = root
+    var count = 0
+    var result = 0
+
+    while (current != null || stack.isNotEmpty()) {
+        while (current != null) {
+            stack.push(current)
+            current = current.left
+        }
+        current = stack.pop()
+        count++
+        if (count == k) {
+            result = current.value
+            break
+        }
+        current = current.right
+    }
+    return result
+}
 ```
 
+**68. Maximum Depth of Binary Tree:**
 ```kotlin
+fun maxDepth(root: TreeNode?): Int {
+    if (root == null) return 0
+    val leftDepth = maxDepth(root.left)
+    val rightDepth = maxDepth(root.right)
+    return maxOf(leftDepth, rightDepth) + 1
+}
 ```
 
+**69. Sum Root to Leaf Numbers:**
 ```kotlin
+fun sumNumbers(root: TreeNode?): Int {
+    return sumNumbers(root, 0)
+}
 ```
 
-```kotlin
+fun sumNumbers(root: TreeNode?, current: Int): Int {
+    if (root == null) return 0
+    val newSum = current * 10 + root.value
+    if (root.left == null && root.right == null) return newSum
+    return sumNumbers(root.left, newSum) + sumNumbers(root.right, newSum)
+}
 ```
 
+**70. Sum of Root To Leaf Binary Numbers:**
 ```kotlin
+fun sumRootToLeaf(root: TreeNode?): Int {
+    return sumRootToLeaf(root, 0)
+}
+
+fun sumRootToLeaf(root: TreeNode?, current: Int): Int {
+    if (root == null) return 0
+    val newSum = (current shl 1) or root.value
+    if (root.left == null && root.right == null) return newSum
+    return sumRootToLeaf(root.left, newSum) + sumRootToLeaf(root.right, newSum)
+}
 ```
 
+**71. Sum of Left Leaves:**
 ```kotlin
+fun sumOfLeftLeaves(root: TreeNode?): Int {
+    if (root == null) return 0
+    var sum = 0
+    if (root.left != null && root.left?.left == null && root.left?.right == null) {
+        sum += root.left!!.value
+    }
+    sum += sumOfLeftLeaves(root.left)
+    sum += sumOfLeftLeaves(root.right)
+    return sum
+}
 ```
 
+**72. Maximum Binary Tree:**
 ```kotlin
+fun constructMaximumBinaryTree(nums: IntArray): TreeNode? {
+    return constructMaximumBinaryTree(nums, 0, nums.size - 1)
+}
+
+fun constructMaximumBinaryTree(nums: IntArray, start: Int, end: Int): TreeNode? {
+    if (start > end) return null
+    var maxIndex = start
+    for (i in start..end) {
+        if (nums[i] > nums[maxIndex]) {
+            maxIndex = i
+        }
+    }
+    val root = TreeNode(nums[maxIndex])
+    root.left = constructMaximumBinaryTree(nums, start, maxIndex - 1)
+    root.right = constructMaximumBinaryTree(nums, maxIndex + 1, end)
+    return root
+}
 ```
 
+**73. Binary Tree Level Order Traversal II:**
 ```kotlin
+fun levelOrderBottom(root: TreeNode?): List<List<Int>> {
+    val result = mutableListOf<List<Int>>()
+    if (root == null) return result
+    val queue = LinkedList<TreeNode>()
+    queue.offer(root)
+
+    while (queue.isNotEmpty()) {
+        val level = mutableListOf<Int>()
+        val size = queue.size
+        for (i in 0 until size) {
+            val node = queue.poll()
+            level.add(node.value)
+            if (node.left != null) queue.offer(node.left!!)
+            if (node.right != null) queue.offer(node.right!!)
+        }
+        result.add(0, level)
+    }
+    return result
+}
 ```
 
+**74. Same Tree:**
 ```kotlin
+fun isSameTree(p: TreeNode?, q: TreeNode?): Boolean {
+    if (p == null && q == null) return true
+    if (p == null || q == null) return false
+    return p.value == q.value && isSameTree(p.left, q.left) && isSameTree(p.right, q.right)
+}
 ```
 
+**75. Minimum Absolute Difference in BST:**
 ```kotlin
+fun getMinimumDifference(root: TreeNode?): Int {
+    val list = mutableListOf<Int>()
+    inorderTraversal(root, list)
+    var minDiff = Int.MAX_VALUE
+    for (i in 1 until list.size) {
+        minDiff = minOf(minDiff, list[i] - list[i - 1])
+    }
+    return minDiff
+}
+
+fun inorderTraversal(root: TreeNode?, list: MutableList<Int>) {
+    if (root == null) return
+    inorderTraversal(root.left, list)
+    list.add(root.value)
+    inorderTraversal(root.right, list)
+}
 ```
 
+**76. Lowest Common Ancestor of a Binary Search Tree:**
 ```kotlin
+fun lowestCommonAncestor(root: TreeNode?, p: TreeNode?, q: TreeNode?): TreeNode? {
+    if (root == null || p == null || q == null) return null
+    return if (root.value > p.value && root.value > q.value) {
+        lowestCommonAncestor(root.left, p, q)
+    } else if (root.value < p.value && root.value < q.value) {
+        lowestCommonAncestor(root.right, p, q)
+    } else {
+        root
+    }
+}
 ```
 
+**77. Binary Tree Preorder Traversal:**
 ```kotlin
+fun preorderTraversal(root: TreeNode?): List<Int> {
+    val result = mutableListOf<Int>()
+    preorderTraversalHelper(root, result)
+    return result
+}
+
+fun preorderTraversalHelper(root: TreeNode?, result: MutableList<Int>) {
+    if (root == null) return
+    result.add(root.value)
+    preorderTraversalHelper(root.left, result)
+    preorderTraversalHelper(root.right, result)
+}
 ```
 
+**78. Binary Tree Postorder Traversal:**
 ```kotlin
+fun postorderTraversal(root: TreeNode?): List<Int> {
+    val result = mutableListOf<Int>()
+    postorderTraversalHelper(root, result)
+    return result
+}
+
+fun postorderTraversalHelper(root: TreeNode?, result: MutableList<Int>) {
+    if (root == null) return
+    postorderTraversalHelper(root.left, result)
+    postorderTraversalHelper(root.right, result)
+    result.add(root.value)
+}
 ```
 
+**79. Invert Binary Tree:**
 ```kotlin
+fun invertTree(root: TreeNode?): TreeNode? {
+    if (root == null) return null
+    val left = invertTree(root.left)
+    val right = invertTree(root.right)
+    root.left = right
+    root.right = left
+    return root
+}
 ```
 
+**80. Convert Sorted Array to Binary Search Tree:**
 ```kotlin
+fun sortedArrayToBST(nums: IntArray): TreeNode? {
+    return sortedArrayToBST(nums, 0, nums.size - 1)
+}
+
+fun sortedArrayToBST(nums: IntArray, left: Int, right: Int): TreeNode? {
+    if (left > right) return null
+    val mid = left + (right - left) / 2
+    val root = TreeNode(nums[mid])
+    root.left = sortedArrayToBST(nums, left, mid - 1)
+    root.right = sortedArrayToBST(nums, mid + 1, right)
+    return root
+}
 ```
 
+**81. Convert Sorted List to Binary Search Tree:**
 ```kotlin
+fun sortedListToBST(head: ListNode?): TreeNode? {
+    val list = mutableListOf<Int>()
+    var current = head
+    while (current != null) {
+        list.add(current.`val`)
+        current = current.next
+    }
+    return sortedListToBST(list, 0, list.size - 1)
+}
+
+fun sortedListToBST(list: List<Int>, left: Int, right: Int): TreeNode? {
+    if (left > right) return null
+    val mid = left + (right - left) / 2
+    val root = TreeNode(list[mid])
+    root.left = sortedListToBST(list, left, mid - 1)
+    root.right = sortedListToBST(list, mid + 1, right)
+    return root
+}
 ```
 
+**82. Binary Tree Level Order Traversal:**
 ```kotlin
+fun levelOrder(root: TreeNode?): List<List<Int>> {
+    val result = mutableListOf<List<Int>>()
+    if (root == null) return result
+    val queue = LinkedList<TreeNode>()
+    queue.offer(root)
+
+    while (queue.isNotEmpty()) {
+        val level = mutableListOf<Int>()
+        val size = queue.size
+        for (i in 0 until size) {
+            val node = queue.poll()
+            level.add(node.value)
+            if (node.left != null) queue.offer(node.left!!)
+            if (node.right != null) queue.offer(node.right!!)
+        }
+        result.add(level)
+    }
+    return result
+}
 ```
 
+**83. Binary Tree Maximum Path Sum:**
 ```kotlin
+var maxSum = Int.MIN_VALUE
+
+fun maxPathSum(root: TreeNode?): Int {
+    maxSum = Int.MIN_VALUE
+    maxPathSumHelper(root)
+    return maxSum
+}
+
+fun maxPathSumHelper(root: TreeNode?): Int {
+    if (root == null) return 0
+    val left = maxPathSumHelper(root.left).coerceAtLeast(0)
+    val right = maxPathSumHelper(root.right).coerceAtLeast(0)
+    maxSum = maxOf(maxSum, left + right + root.value)
+    return maxOf(left, right) + root.value
+}
 ```
 
+**84. Recover Binary Search Tree:**
 ```kotlin
+fun recoverTree(root: TreeNode?) {
+    val stack = Stack<TreeNode>()
+    var current = root
+    var prev: TreeNode? = null
+    var first: TreeNode? = null
+    var second: TreeNode? = null
+
+    while (current != null || stack.isNotEmpty()) {
+        while (current != null) {
+            stack.push(current)
+            current = current.left
+        }
+        current = stack.pop()
+        if (prev != null && prev.value > current.value) {
+            if (first == null) {
+                first = prev
+                second = current
+            } else {
+                second = current
+            }
+        }
+        prev = current
+        current = current.right
+    }
+    val temp = first!!.value
+    first.value = second!!.value
+    second.value = temp
+}
 ```
 
+**85. Find Largest Value in Each Tree Row:**
 ```kotlin
+fun largestValues(root: TreeNode?): List<Int> {
+    val result = mutableListOf<Int>()
+    if (root == null) return result
+    val queue = LinkedList<TreeNode>()
+    queue.offer(root)
+
+    while (queue.isNotEmpty()) {
+        val size = queue.size
+        var max = Int.MIN_VALUE
+        for (i in 0 until size) {
+            val node = queue.poll()
+            max = maxOf(max, node.value)
+            if (node.left != null) queue.offer(node.left!!)
+            if (node.right != null) queue.offer(node.right!!)
+        }
+        result.add(max)
+    }
+    return result
+}
 ```
 
+**86. Binary Tree Paths:**
 ```kotlin
+fun binaryTreePaths(root: TreeNode?): List<String> {
+    val result = mutableListOf<String>()
+    if (root == null) return result
+    binaryTreePathsHelper(root, "", result)
+    return result
+}
+
+fun binaryTreePathsHelper(root: TreeNode?, path: String, result: MutableList<String>) {
+    if (root == null) return
+    val newPath = if (path.isEmpty()) "${root.value}" else "$path->${root.value}"
+    if (root.left == null && root.right == null) {
+        result.add(newPath)
+        return
+    }
+    binaryTreePathsHelper(root.left, newPath, result)
+    binaryTreePathsHelper(root.right, newPath, result)
+}
 ```
 
+**87. Trim a Binary Search Tree:**
 ```kotlin
+fun trimBST(root: TreeNode?, low: Int, high: Int): TreeNode? {
+    if (root == null) return null
+    if (root.value < low) return trimBST(root.right, low, high)
+    if (root.value > high) return trimBST(root.left, low, high)
+    root.left = trimBST(root.left, low, high)
+    root.right = trimBST(root.right, low, high)
+    return root
+}
 ```
 
+**88. Binary Tree Right Side View:**
 ```kotlin
+fun rightSideView(root: TreeNode?): List<Int> {
+    val result = mutableListOf<Int>()
+    if (root == null) return result
+    val queue = LinkedList<TreeNode>()
+    queue.offer(root)
+
+    while (queue.isNotEmpty()) {
+        val size = queue.size
+        for (i in 0 until size) {
+            val node = queue.poll()
+            if (i == size - 1) result.add(node.value)
+            if (node.left != null) queue.offer(node.left!!)
+            if (node.right != null) queue.offer(node.right!!)
+        }
+    }
+    return result
+}
 ```
 
+**89. Lowest Common Ancestor of a Binary Tree:**
 ```kotlin
+fun lowestCommonAncestor(root: TreeNode?, p: TreeNode?, q: TreeNode?): TreeNode? {
+    if (root == null || root == p || root == q) return root
+    val left = lowestCommonAncestor(root.left, p, q)
+    val right = lowestCommonAncestor(root.right, p, q)
+    if (left != null && right != null) return root
+    return left ?: right
+}
 ```
 
+**90. Maximum Binary Tree II:**
 ```kotlin
+fun insertIntoMaxTree(root: TreeNode?, `val`: Int): TreeNode? {
+    if (root == null || root.value < `val`) {
+        val newNode = TreeNode(`val`)
+        newNode.left = root
+        return newNode
+    }
+    root.right = insertIntoMaxTree(root.right, `val`)
+    return root
+}
 ```
 
+**91. All Possible Full Binary Trees:**
 ```kotlin
+fun allPossibleFBT(N: Int): List<TreeNode?> {
+    if (N % 2 == 0) return emptyList()
+    if (N == 1) return listOf(TreeNode(0))
+    val result = mutableListOf<TreeNode?>()
+    for (i in 1 until N step 2) {
+        val leftTrees = allPossibleFBT(i)
+        val rightTrees = allPossibleFBT(N - i - 1)
+        for (left in leftTrees) {
+            for (right in rightTrees) {
+                val root = TreeNode(0)
+                root.left = left
+                root.right = right
+                result.add(root)
+            }
+        }
+    }
+    return result
+}
 ```
 
+**92. Binary Tree Pruning:**
 ```kotlin
+fun pruneTree(root: TreeNode?): TreeNode? {
+    if (root == null) return null
+    root.left = pruneTree(root.left)
+    root.right = pruneTree(root.right)
+    return if (root.value == 0 && root.left == null && root.right == null) null else root
+}
 ```
 
+**93. Find Bottom Left Tree Value:**
 ```kotlin
-```
-```kotlin
-```
+fun findBottomLeftValue(root: TreeNode?): Int {
+    val queue = LinkedList<TreeNode>()
+    queue.offer(root)
+    var result = 0
 
-```kotlin
-```
-
-```kotlin
-```
-
-```kotlin
-```
-
-```kotlin
-```
-
-```kotlin
-```
-
-```kotlin
+    while (queue.isNotEmpty()) {
+        val size = queue.size
+        for (i in 0 until size) {
+            val node = queue.poll()
+            if (i == 0) result = node.value
+            if (node.left != null) queue.offer(node.left!!)
+            if (node.right != null) queue.offer(node.right!!)
+        }
+    }
+    return result
+}
 ```
 
+**94. Longest Univalue Path:**
 ```kotlin
+var longestPath = 0
+
+fun longestUnivaluePath(root: TreeNode?): Int {
+    longestPath = 0
+    longestUnivaluePathHelper(root)
+    return longestPath
+}
+
+fun longestUnivaluePathHelper(root: TreeNode?): Int {
+    if (root == null) return 0
+    val left = longestUnivaluePathHelper(root.left)
+    val right = longestUnivaluePathHelper(root.right)
+    var leftPath = 0
+    var rightPath = 0
+    if (root.left != null && root.left!!.value == root.value) {
+        leftPath = left + 1
+    }
+    if (root.right != null && root.right!!.value == root.value) {
+        rightPath = right + 1
+    }
+    longestPath = maxOf(longestPath, leftPath + rightPath)
+    return maxOf(leftPath, rightPath)
+}
 ```
 
+**95. Find Duplicate Subtrees:**
 ```kotlin
+fun findDuplicateSubtrees(root: TreeNode?): List<TreeNode?> {
+    val result = mutableListOf<TreeNode?>()
+    val map = HashMap<String, Int>()
+    collect(root, map, result)
+    return result
+}
+
+fun collect(root: TreeNode?, map: HashMap<String, Int>, result: MutableList<TreeNode?>): String {
+    if (root == null) return "#"
+    val serial = root.value.toString() + "," + collect(root.left, map, result) + "," + collect(root.right, map, result)
+    val count = map.getOrDefault(serial, 0)
+    if (count == 1) result.add(root)
+    map[serial] = count + 1
+    return serial
+}
 ```
 
+**96. Find Leaves of Binary Tree:**
 ```kotlin
+fun findLeaves(root: TreeNode?): List<List<Int>> {
+    val result = mutableListOf<List<Int>>()
+    while (root != null) {
+        val leaves = mutableListOf<Int>()
+        root = removeLeaves(root, leaves)
+        result.add(leaves)
+    }
+    return result
+}
 ```
 
-```kotlin
+fun removeLeaves(root: TreeNode?, leaves: MutableList<Int>): TreeNode? {
+    if (root == null) return null
+    if (root.left == null && root.right == null) {
+        leaves.add(root.value)
+        return null
+    }
+    root.left = removeLeaves(root.left, leaves)
+    root.right = removeLeaves(root.right, leaves)
+    return root
+}
 ```
 
+**97. Delete Nodes And Return Forest:**
 ```kotlin
+fun delNodes(root: TreeNode?, to_delete: IntArray): List<TreeNode?> {
+    val result = mutableListOf<TreeNode?>()
+    val set = HashSet<Int>()
+    to_delete.forEach { set.add(it) }
+    delNodesHelper(root, set, result, true)
+    return result
+}
 ```
 
-```kotlin
+fun delNodesHelper(root: TreeNode?, set: HashSet<Int>, result: MutableList<TreeNode?>, isNewRoot: Boolean): TreeNode? {
+    if (root == null) return null
+    val deleted = set.contains(root.value)
+    if (isNewRoot && !deleted) result.add(root)
+    root.left = delNodesHelper(root.left, set, result, deleted)
+    root.right = delNodesHelper(root.right, set, result, deleted)
+    return if (deleted) null else root
+}
 ```
 
+**98. Maximum Width of Binary Tree:**
 ```kotlin
+fun widthOfBinaryTree(root: TreeNode?): Int {
+    if (root == null) return 0
+    var maxWidth = 0
+    val queue = LinkedList<Pair<TreeNode, Int>>()
+    queue.offer(Pair(root, 1))
+
+    while (queue.isNotEmpty()) {
+        val size = queue.size
+        var left = 0
+        var right = 0
+        for (i in 0 until size) {
+            val (node, pos) = queue.poll()
+            if (i == 0) left = pos
+            if (i == size - 1) right = pos
+            if (node.left != null) queue.offer(Pair(node.left!!, 2 * pos))
+            if (node.right != null) queue.offer(Pair(node.right!!, 2 * pos + 1))
+        }
+        maxWidth = maxOf(maxWidth, right - left + 1)
+    }
+    return maxWidth
+}
 ```
 
+**99. Maximum Depth of N-ary Tree:**
 ```kotlin
+class Node(var `val`: Int) {
+    var children: List<Node?> = listOf()
+}
+
+fun maxDepth(root: Node?): Int {
+    if (root == null) return 0
+    var depth = 0
+    for (child in root.children) {
+        depth = maxOf(depth, maxDepth(child))
+    }
+    return depth + 1
+}
 ```
 
+**100. Minimum Depth of Binary Tree:**
 ```kotlin
+fun minDepth(root: TreeNode?): Int {
+    if (root == null) return 0
+    val left = minDepth(root.left)
+    val right = minDepth(root.right)
+    return if (left == 0 || right == 0) left + right + 1 else minOf(left, right) + 1
+}
 ```
 
+**101. Count Nodes in Complete Binary Tree:**
 ```kotlin
+fun countNodes(root: TreeNode?): Int {
+    if (root == null) return 0
+    var leftHeight = 0
+    var rightHeight = 0
+    var left = root
+    var right = root
+
+    while (left != null) {
+        leftHeight++
+        left = left.left
+    }
+
+    while (right != null) {
+        rightHeight++
+        right = right.right
+    }
+
+    if (leftHeight == rightHeight) return (1 shl leftHeight) - 1
+    return 1 + countNodes(root.left) + countNodes(root.right)
+}
 ```
-
-```kotlin
-```
-
-```kotlin
-```
-
-```kotlin
-```
-
-
