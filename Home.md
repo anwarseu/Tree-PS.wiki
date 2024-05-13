@@ -37,6 +37,7 @@ fun search(root: TreeNode?, value: Int): Boolean {
     } else {
         search(root.right, value)
     }
+    return false
 }
 ```
 
