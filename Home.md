@@ -614,11 +614,13 @@ fun getRightHeight(root: TreeNode?): Int {
 fun sumOfLeftLeaves(root: TreeNode?): Int {
     if (root == null) return 0
     var sum = 0
-    if (root.left != null && root.left?.left == null && root.left?.right == null) {
-        sum += root.left!!.value
+    if (root.left == null && root.right == null){
+        sum += root.`val`
     }
+
     sum += sumOfLeftLeaves(root.left)
     sum += sumOfLeftLeaves(root.right)
+
     return sum
 }
 ```
