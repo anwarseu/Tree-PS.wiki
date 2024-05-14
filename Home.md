@@ -577,22 +577,33 @@ fun findMiddle(start: ListNode?, end: ListNode?): ListNode? {
 ```kotlin
 fun countNodes(root: TreeNode?): Int {
     if (root == null) return 0
-    val leftHeight = getHeight(root.left)
-    val rightHeight = getHeight(root.right)
+
+    val leftHeight = getLeftHeight(root)
+    val rightHeight = getRightHeight(root)
 
     return if (leftHeight == rightHeight) {
-        (1 shl leftHeight) + countNodes(root.right)
+        (1 shl leftHeight) - 1
     } else {
-        (1 shl rightHeight) + countNodes(root.left)
+        1 + countNodes(root.left) + countNodes(root.right)
     }
 }
 
-fun getHeight(node: TreeNode?): Int {
+fun getLeftHeight(root: TreeNode?): Int {
     var height = 0
-    var current = node
+    var current = root
     while (current != null) {
         height++
         current = current.left
+    }
+    return height
+}
+
+fun getRightHeight(root: TreeNode?): Int {
+    var height = 0
+    var current = root
+    while (current != null) {
+        height++
+        current = current.right
     }
     return height
 }
